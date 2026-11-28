@@ -26,7 +26,7 @@ Relaypack measures both costs on the same tasks, with and without Meko, and keep
 - **Tester** is not a model: it runs the task's hidden unit tests in an isolated subprocess (`python -I`, 10 s timeout). Quality is the hidden-test pass rate, so a mode cannot look cheaper by writing worse code.
 - **Reviewer** approves, or states one general rule that would have prevented the failure (`LESSON: …`). The Coder gets up to two retries.
 
-Twelve small tasks (`relaypack/tasks.py`) cover lists, strings and numbers. Nine of them contain one of three classic traps — empty input, letter case, negative numbers — so whether a lesson reaches the Coder in time is visible in the retry count.
+Twelve small tasks (`relaypack/tasks.py`) cover lists, strings and numbers. Ten of them contain one of three classic traps — empty input, letter case, negative numbers — so whether a lesson reaches the Coder in time is visible in the retry count.
 
 ## 3. Where Meko sits
 
@@ -73,7 +73,11 @@ Challenge 08 asks for a baseline and a Meko run on the same input, at least ten 
 
 The offline mode replaces the model with a deterministic stand-in: it returns the reference solution unless a task's trap is in play and the matching lesson is absent from the Coder's prompt, in which case it returns the typical first-attempt bug. That isolates the one thing the benchmark is about — whether the right context reached the agent — and makes the token counts exactly reproducible on any machine with Python. The live mode (`--live`) swaps in Claude and the Meko MCP server without changing the pipeline.
 
-## 5. Results (offline, 10 runs per cell)
+## 5. Results
+
+The live benchmark (Claude + hosted Meko MCP, 53 runs) is in the README and `results/stats.md`: 71–79% fewer tokens, 54–61% lower cost, the same 100% pass rate; 42–57% fewer tokens against a baseline with the guide's appendix removed. Live Claude passed on the first try, so the effect of shared memory on retries shows only in the offline benchmark below.
+
+### Offline (simulated LLM, local Meko stand-in, 10 identical deterministic runs per cell)
 
 | tasks | mode | total tokens | tokens/task | latency (s) | cost (USD) | pass rate | retries |
 |---|---|---|---|---|---|---|---|
@@ -84,10 +88,10 @@ The offline mode replaces the model with a deterministic stand-in: it returns th
 | 12 | baseline | 90,587 | 7,549 | 45.1 | 0.3842 | 100% | 10.0 |
 | 12 | meko | 11,553 | 963 | 15.1 | 0.0581 | 100% | 3.0 |
 
-- **87% fewer tokens at 12 tasks, the same 100% pass rate.**
-- **The saving grows with the run.** Baseline tokens per task stay flat (about 7,500); with Meko they fall from 1,281 to 963, because the guide is never re-sent and lessons stop retries early.
+- **87% fewer tokens at 12 tasks offline, the same 100% pass rate.**
+- **Offline, the saving grows with the run.** Baseline tokens per task stay flat (about 7,500); with Meko they fall from 1,281 to 963, because the guide is never re-sent and lessons stop retries early. Live, Meko tokens per task rise instead (1,559 → 2,145), most likely for the same reason the runs drift: `context_search` also reaches turns of earlier tasks and runs, and the retrieved items are capped by count, not by length (see `results/stats.md`).
 - **Retries stop growing.** 10 → 3 at 12 tasks: one per kind of trap.
-- **Latency falls by two thirds**, mostly from shorter prompts.
+- **Modelled latency falls by two thirds** offline (prefill 4k tok/s, decode 60 tok/s). Live model latency falls only 3–9%, because output dominates it.
 
 ## 6. Limits and next steps
 

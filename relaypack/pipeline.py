@@ -7,7 +7,8 @@ meko:     the guide lives in the Meko knowledge base and each agent pulls only
           context_search; Reviewer lessons are promoted to shared memory and
           reach the Coder on later tasks. Every turn carries a decision trace
           (which guide passages, turns and lessons it was given), and every test
-          attempt is a row in the datapack's Postgres table relay_attempts, so
+          attempt is a row in the SQL table relay_attempts (Postgres DDL; a SQLite
+          mirror when the MCP endpoint exposes no SQL tools), so
           "which lesson stopped which retry" is one SQL query.
 """
 from __future__ import annotations

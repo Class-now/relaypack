@@ -3,7 +3,7 @@
     python -m relaypack.bench --runs 10            # offline simulator + local Meko stand-in
     python -m relaypack.bench --runs 10 --live     # Claude API + Meko MCP (needs keys)
 
-Writes results/results.md, results/runs.csv and results/trace.md (the Postgres
+Writes results/results.md, results/runs.csv and results/trace.md (the SQL
 attempt log and the decision trace of one 12-task Meko run).
 """
 from __future__ import annotations
